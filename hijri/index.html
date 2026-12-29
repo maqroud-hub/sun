@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>محوّل التاريخ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="حوّل أي تاريخ من هجري إلى ميلادي وبالعكس من سنة 1 هـ، واحسب عمرك بالتقويمين.">
+<meta name="theme-color" content="#f3f8fc">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="محوّل التاريخ">
+<meta property="og:title" content="محوّل التاريخ"><meta property="og:description" content="هجري إلى ميلادي وبالعكس من سنة 1 هـ">
+<meta property="og:image" content="https://maqroud-hub.github.io/sun/hijri/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Amiri;font-weight:400;src:url(fonts/amiri-arabic-400-normal.woff2)}
+@font-face{font-family:Amiri;font-weight:700;src:url(fonts/amiri-arabic-700-normal.woff2)}
+@font-face{font-family:Num;font-weight:500;src:url(fonts/figtree-latin-500-normal.woff2)}
+@font-face{font-family:Num;font-weight:600;src:url(fonts/figtree-latin-600-normal.woff2)}
+:root{--num:#0b6f8c;--ink:#22384c;--soft:#48607a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color-scheme:light;background:#f3f8fc;color:var(--ink);font:18px/1.5 Amiri,Num;overflow-x:clip;position:relative}
+.sky{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+main{max-width:460px;margin:auto;padding:calc(26px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #0b6f8c;outline-offset:2px}
+.num{font-family:Num,Amiri;font-weight:600;color:var(--num);direction:ltr;unicode-bidi:isolate}
+.glass{position:relative;border-radius:28px;padding:18px;margin-top:14px;border:1px solid rgba(255,255,255,.95);
+background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(255,255,255,.3) 55%,rgba(255,255,255,.52));
+-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);
+box-shadow:0 18px 40px -18px rgba(38,92,135,.38),inset 0 1.5px 0 #fff,inset 0 -10px 22px -14px rgba(255,255,255,.95),inset 1px 0 0 rgba(255,255,255,.7)}
+.seg{display:flex;gap:4px;padding:5px;border-radius:22px}
+.seg button{flex:1;min-height:46px;border:0;border-radius:17px;background:none;padding:4px 2px;color:var(--soft);line-height:1.2}
+.seg button[aria-pressed=true]{background:rgba(255,255,255,.88);color:var(--ink);font-weight:700;box-shadow:0 5px 14px -6px rgba(38,92,135,.45),inset 0 1px 0 #fff}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+h1{font-size:36px;line-height:1.2;margin:0;font-weight:700}
+.now{font-size:16px;margin:2px 0 6px;color:var(--soft)}
+.nw{white-space:nowrap}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.top b{font-size:20px}
+.pill{min-height:44px;padding:2px 18px;border-radius:22px;border:1px solid #fff;background:rgba(255,255,255,.7);box-shadow:0 6px 14px -8px rgba(38,92,135,.5),inset 0 1px 0 #fff}
+.pill:active{transform:scale(.97)}
+.fields{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:10px}
+.fields label{text-align:center;color:var(--soft)}
+.fields input{display:block;width:100%;height:62px;margin-top:2px;text-align:center;font-size:28px;border-radius:18px;border:1px solid rgba(255,255,255,1);background:rgba(255,255,255,.66);box-shadow:inset 0 2px 7px rgba(38,92,135,.16)}
+.fields input:focus{background:#fff}
+.hint{text-align:center;margin:10px 0 0;min-height:27px;color:var(--soft)}
+.hint.bad{color:#a3212b}
+.out{text-align:center}
+.out p{margin:0}
+.date{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 12px;font-size:30px;font-weight:700;line-height:1.35}
+.date .num{font-size:46px;line-height:1.2}
+.short{font-size:18px;font-weight:500!important}
+.note{color:var(--soft);font-size:16px;line-height:1.45;margin:8px 0 12px!important}
+.age{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 12px}
+.age div{color:var(--soft)}
+.age .num{display:block;font-size:38px;line-height:1.15}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:14px}.bar p{flex-basis:100%;text-align:center;margin:0}
+.out h2{font-size:20px;margin:0 0 4px}
+</style></head><body>
+<svg class="sky" preserveAspectRatio="xMidYMin slice" viewBox="0 0 460 900" aria-hidden="true"><defs>
+<linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8fc9e8"/><stop offset="1" stop-color="#d4ebf8"/></linearGradient>
+<linearGradient id="b" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#7fb9de"/><stop offset="1" stop-color="#e3f2fb"/></linearGradient></defs>
+<path fill="url(#a)" d="M95 20A165 165 0 1 0 226 262 132 132 0 1 1 95 20Z"/>
+<circle cx="400" cy="330" r="92" fill="url(#b)"/><circle cx="60" cy="560" r="120" fill="url(#a)" opacity=".75"/>
+<circle cx="380" cy="640" r="70" fill="#cfe6f5"/><path fill="#dcedf8" d="M0 800Q130 720 250 790T460 760V900H0Z"/></svg>
+<main>
+<h1>محوّل التاريخ</h1><p class="now" id="now"></p>
+<div class="glass seg" id="modes">
+<button data-m="h" aria-pressed="true">هجري إلى ميلادي</button><button data-m="g" aria-pressed="false">ميلادي إلى هجري</button><button data-m="a" aria-pressed="false">حساب العمر</button></div>
+<section class="glass">
+<div class="seg" id="cal" hidden style="padding:0 0 12px"><button data-c="h" aria-pressed="false">تاريخ هجري</button><button data-c="g" aria-pressed="true">تاريخ ميلادي</button></div>
+<div class="top"><b id="ttl"></b><button class="pill" id="today">تاريخ اليوم</button></div>
+<div class="fields">
+<label>اليوم<input class="num" id="d" inputmode="numeric" maxlength="2" autocomplete="off" aria-describedby="hint"></label>
+<label>الشهر<input class="num" id="m" inputmode="numeric" maxlength="2" autocomplete="off" aria-describedby="hint"></label>
+<label>السنة<input class="num" id="y" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="hint"></label></div>
+<p class="hint" id="hint" aria-live="polite"></p></section>
+<section class="glass out" id="out" aria-live="polite" aria-atomic="true"><div id="res"></div><button class="pill" id="copy">نسخ النتيجة</button></section>
+<section class="glass bar"><button class="pill" id="inst" hidden>ثبّت التطبيق</button><button class="pill" id="share">أرسل التطبيق</button>
+<p class="note" id="how" aria-live="polite" hidden></p></section>
+</main>
+<script>{
+const $=i=>document.getElementById(i),div=Math.floor,mod=(a,b)=>((a%b)+b)%b;
+const HM=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+const GM=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+// أم القرى 1343–1500: خانة لكل شهر، وطوله 28 + الخانة (بعض أشهر 1343–1364 الرسمية كانت 28 أو 31)
+const UQ='212212220222112121212121212131202212112212211221112212212211212121221130212121222032121211212212212121112212212121212121212212122112121212212121212121212212112121221121212121212122221211211221222121121121212121212122212121212121212121212121212121212122212121202221212121212122212121212121212121212121212121212122212121221221212121212121212112121222121212112122121212121212212121221122212121211221121122212121211212122122212121212121121212121212212121212121212212112121212212211212121221212121212121212121212211212221221121212122112121212122122121212121212121212122212121221211212121212122112121212122212111212122212121211221212212112121212221211212121221212121212121221212121212121221221211212122121212112121222121211212122212121121122122212112112212212121212121212212121212121212212121211212212212121121212221212112121221221211211221222121121122122122112112122212121211212212212121211212212122121211212122212121121212212212121121222212112111222212211211122212212121121212212212112121212212122121121212212212112121221221211211222122121121122122122112121212122121212112122212121211212212212121121212212211212121212212121212121212212211212112212221121121212221212112121222121211212122122121121212122121212121212122121221121212122212112112122212211211212221212121121221221212112121221221212112121221221211212121222121121212122211212121122212121212112212122121211212122212121121122122212112112212221211211221221212121122121221212121212121212212121121221221212112121222121211211222212121121212212212112121212212121212112212212211211221212221121121221221212121121221212212112121221221211212121222121121121222122112112122122211211212212212121121212212122112121212122122121121212212212112112212221211211221221221121122121222112121212122121212112122122121211212122212121121212212212112121212212122112121212212211212112212221121121212221212112121222121211212122122112121212122121212121212121221221121121222',U0=1343,U1=1500,UJ=2423999,MAXY=1700;
+const starts=[UJ];
+for(const c of UQ)starts.push(starts.at(-1)+28+Number(c));
+// أول الشهر الهجري برقم اليوم اليولياني؛ يُقدَّم ذو الحجة 1342 يومًا ليتصل الحسابي بأم القرى
+const hs=(y,m)=>{if(m>12){y++;m-=12}
+ if(y>=U0&&y<=U1)return starts[(y-U0)*12+m-1];
+ return 1948440+div((59*(m-1)+1)/2)+(y-1)*354+div((3+11*y)/30)-(y===1342&&m===12?1:0)};
+const H={M:HM,len:(y,m)=>hs(y,m+1)-hs(y,m),jd:(y,m,d)=>hs(y,m)+d-1,
+ from(j){let y=div((j-1948440)/354.36667)+2;while(hs(y,1)>j)y--;let m=12;while(hs(y,m)>j)m--;return{y,m,d:j-hs(y,m)+1}}};
+// قبل 15 أكتوبر 1582 يُستعمل التقويم اليولياني كما في كتب التاريخ
+const CUT=2299161,gj=(y,m,d,jul)=>{const a=div((14-m)/12),Y=y+4800-a,M=m+12*a-3;
+ return d+div((153*M+2)/5)+365*Y+div(Y/4)+(jul?-32083:-div(Y/100)+div(Y/400)-32045)};
+const G={M:GM,jd(y,m,d){const j=gj(y,m,d);return j>=CUT?j:gj(y,m,d,1)},
+ len:(y,m)=>m===2?((y>1582?y%4===0&&(y%100!==0||y%400===0):y%4===0)?29:28):[4,6,9,11].includes(m)?30:31,
+ from(j){let b=0,c=j+32082;if(j>=CUT){const a=j+32044;b=div((4*a+3)/146097);c=a-div(146097*b/4)}
+ const d=div((4*c+3)/1461),e=c-div(1461*d/4),m=div((5*e+2)/153);
+ return{d:e-div((153*m+2)/5)+1,m:m+3-12*div(m/10),y:100*b+d-4800+div(m/10)}}};
+const MIN=H.jd(1,1,1),MAX=hs(MAXY+1,1)-1,maxG=G.from(MAX);
+const nowJ=()=>{const t=new Date();return gj(t.getFullYear(),t.getMonth()+1,t.getDate())};
+const C={h:H,g:G},ERA={h:'هـ',g:'م'};
+let mode='h',cal='g',copyText='';
+const src=()=>mode==='a'?cal:mode;
+const n=x=>`<span class="num">${x}</span>`,p2=x=>String(x).padStart(2,'0');
+const words=(k,o)=>`${o.d} ${C[k].M[o.m-1]} ${o.y} ${ERA[k]}`;
+const wordsH=(k,o)=>`${n(o.d)} ${C[k].M[o.m-1]} ${n(o.y)} ${ERA[k]}`;
+const day=j=>WD[mod(j+1,7)];
+const fill=j=>{const o=C[src()].from(j);$('d').value=o.d;$('m').value=o.m;$('y').value=o.y};
+const read=()=>{const v=['d','m','y'].map(i=>$(i).value);if(v.some(x=>!x))return{wait:1};
+ const [d,m,y]=v.map(Number),k=src(),c=C[k];
+ if(m<1||m>12)return{err:'الشهر من 1 إلى 12'};
+ if(k==='h'&&(y<1||y>MAXY))return{err:`السنة الهجرية من 1 إلى ${MAXY}`};
+ if(k==='g'&&(y<622||y>maxG.y))return{err:`السنة الميلادية من 622 إلى ${maxG.y}`};
+ const L=c.len(y,m);if(d<1||d>L)return{err:`${c.M[m-1]} ${y} فيه ${L} يومًا`};
+ if(k==='g'&&y===1582&&m===10&&d>4&&d<15)return{err:'الأيام 5 إلى 14 أكتوبر 1582 حُذفت من التقويم'};
+ const j=c.jd(y,m,d);
+ if(j<MIN)return{err:'أول يوم هجري يوافق 16 يوليو 622 م'};
+ if(j>MAX)return{err:`آخر تاريخ متاح ${words('g',maxG)}`};
+ if(mode==='a'&&j>nowJ())return{err:'تاريخ الميلاد بعد اليوم'};
+ return{j,o:{d,m,y},k}};
+const age=(k,j,t)=>{const c=C[k],a=c.from(j),b=c.from(t);let q=(b.y-a.y)*12+b.m-a.m;
+ if(b.d<Math.min(a.d,c.len(b.y,b.m)))q--;
+ const i=a.m-1+q,y=a.y+div(i/12),m=i%12+1;
+ return[div(q/12),q%12,t-c.jd(y,m,Math.min(a.d,c.len(y,m)))]};
+const note=(j,h)=>(h.y>=U0&&h.y<=U1?'حسب تقويم أم القرى':'بالتقويم الحسابي، وقد يختلف يومًا أو يومين عن الرؤية')+(j<CUT?'. الميلادي هنا يولياني، وهو المستعمل قبل أكتوبر 1582':'');
+const draw=()=>{const r=read(),k=src();
+ document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+ document.querySelectorAll('#cal button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cal));
+ $('cal').hidden=mode!=='a';$('today').hidden=mode==='a';
+ $('ttl').textContent=mode==='a'?'تاريخ الميلاد':k==='h'?'اكتب التاريخ الهجري':'اكتب التاريخ الميلادي';
+ $('hint').className='hint'+(r.err?' bad':'');$('out').hidden=!r.j;
+ if(!r.j){$('hint').textContent=r.err||'اكتب اليوم والشهر والسنة';return}
+ $('hint').textContent=`${day(r.j)}، ${C[k].M[r.o.m-1]}`;
+ $('copy').textContent='نسخ النتيجة';
+ const h=H.from(r.j),g=G.from(r.j);
+ if(mode==='a'){const t=nowJ(),x=age('h',r.j,t),z=age('g',r.j,t),days=(t-r.j).toLocaleString('en-US');
+  const row=(l,v)=>`<h2>${l}</h2><div class="age">${['سنة','شهر','يوم'].map((u,i)=>`<div>${n(v[i])}${u}</div>`).join('')}</div>`;
+  const other=k==='h'?'g':'h',oo=other==='h'?h:g;
+  $('res').innerHTML=row('العمر بالهجري',x)+row('العمر بالميلادي',z)+`<p>مجموع الأيام ${n(days)}</p><p class="note">الميلاد يوافق ${wordsH(other,oo)}</p>`;
+  const s=v=>`${v[0]} سنة و${v[1]} شهر و${v[2]} يوم`;
+  copyText=`تاريخ الميلاد: ${words('h',h)}، ${words('g',g)}\nالعمر بالهجري: ${s(x)}\nالعمر بالميلادي: ${s(z)}`;
+ }else{const q=k==='h'?'g':'h',o=q==='h'?h:g;
+  $('res').innerHTML=`<p>${q==='g'?'يوافق بالميلادي':'يوافق بالهجري'}، ${day(r.j)}</p><p class="date">${n(o.d)}<span>${C[q].M[o.m-1]}</span>${n(o.y)}<span>${ERA[q]}</span></p><p class="num short">${p2(o.d)} / ${p2(o.m)} / ${o.y}</p><p class="note">${note(r.j,h)}</p>`;
+  copyText=`${day(r.j)} ${words(k,r.o)} يوافق ${words(q,o)}`}
+};
+const header=()=>{const j=nowJ();$('now').innerHTML=`اليوم ${day(j)}، <span class="nw">${wordsH('h',H.from(j))}</span>، <span class="nw">${wordsH('g',G.from(j))}</span>`};
+// عند التبديل يبقى اليوم نفسه ويُعرض بالتقويم الآخر
+const swap=f=>{const r=read();f();if(r.j)fill(r.j);else['d','m','y'].forEach(i=>$(i).value='');draw()};
+$('modes').onclick=e=>{const m=e.target.dataset.m;if(m&&m!==mode)swap(()=>{if(m==='a')cal=mode;mode=m})};
+$('cal').onclick=e=>{const c=e.target.dataset.c;if(c&&c!==cal)swap(()=>cal=c)};
+$('today').onclick=()=>{fill(nowJ());draw()};
+['d','m','y'].forEach((i,x,a)=>{const e=$(i);
+ e.onfocus=()=>e.select();
+ e.oninput=v=>{e.value=e.value.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/\D/g,'');draw();
+  if(x<2&&e.value.length===2&&v.inputType?.startsWith('insert'))$(a[x+1]).focus()};
+ e.onkeydown=v=>{if(v.key==='Enter')x<2?$(a[x+1]).focus():e.blur()}});
+$('copy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(copyText)}catch{const t=document.createElement('textarea');t.value=copyText;document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch{ok=false}t.remove()}
+ $('copy').textContent=ok?'تم النسخ':'تعذّر النسخ';setTimeout(()=>$('copy').textContent='نسخ النتيجة',1800)};
+addEventListener('visibilitychange',header);
+const say=t=>{$('how').hidden=false;$('how').textContent=t};
+const alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let ask=null;$('inst').hidden=!!alone;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
+addEventListener('appinstalled',()=>{$('inst').hidden=true;$('how').hidden=true});
+$('inst').onclick=()=>{if(ask){ask.prompt();ask=null}else say(ios?'من زر المشاركة في المتصفح اختر «إضافة إلى الشاشة الرئيسية»':'من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»')};
+$('share').onclick=async()=>{const url=location.href.split('#')[0];
+ if(navigator.share){try{await navigator.share({title:'محوّل التاريخ',text:'محوّل التاريخ الهجري والميلادي',url});return}catch(e){if(e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(url);say('تم نسخ رابط التطبيق')}catch{say(url)}};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const boot=s=>{header();if(s?.v){mode=s.mode;cal=s.cal;['d','m','y'].forEach((i,x)=>$(i).value=s.v[x])}else fill(nowJ());draw()};
+boot();
+}</script></body></html>
